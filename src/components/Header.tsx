@@ -1,5 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { useFilterParams } from '../hooks/useFilterParams'
 
 function SearchIcon() {
   return (
@@ -11,25 +11,24 @@ function SearchIcon() {
 }
 
 export function Header() {
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') ?? '')
+  const { filters, updateFilters } = useFilterParams()
+  const [searchQuery, setSearchQuery] = useState(filters.search)
 
   useEffect(() => {
-    setSearchQuery(searchParams.get('search') ?? '')
-  }, [searchParams])
+    setSearchQuery(filters.search)
+  }, [filters.search])
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault()
-    const params = new URLSearchParams(searchParams)
-    if (searchQuery.trim()) {
-      params.set('search', searchQuery.trim())
-    } else {
-      params.delete('search')
+    updateFilters({ search: searchQuery.trim() }, true)
+  }
+
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value
+    setSearchQuery(value)
+    if (!value.trim()) {
+      updateFilters({ search: '' }, true)
     }
-    params.delete('page')
-    const query = params.toString()
-    navigate(query ? `/?${query}` : '/')
   }
 
   return (
@@ -51,7 +50,7 @@ export function Header() {
             type="text"
             placeholder="Search products..."
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={handleSearchChange}
             className="header__search-input"
           />
         </form>
